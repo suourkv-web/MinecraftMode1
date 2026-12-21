@@ -1,0 +1,43 @@
+
+name: Build THE WATCHER
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'THE_WATCHER_0.7.0_Integrated_Horror_Model.zip'
+      - '.github/workflows/build.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.8'
+
+      - name: Extract project
+        run: |
+          unzip -oq THE_WATCHER_0.7.0_Integrated_Horror_Model.zip
+          test -f THE_WATCHER_Fabric_1.21/build.gradle
+
+      - name: Verify project
+        working-directory: THE_WATCHER_Fabric_1.21
+        run: python3 scripts/verify_project.py
+
+      - name: Build mod
+        working-directory: THE_WATCHER_Fabric_1.21
+        run: gradle build --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: THE-WATCHER-0.7.0
+          path: THE_WATCHER_Fabric_1.21/build/libs/*.jar
